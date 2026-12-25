@@ -188,6 +188,25 @@
       border: 1px solid var(--border);
       font-weight: 500;
     }
+    .b-price-high {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #f87171;
+    }
+    .b-price-mid {
+      background: var(--sidebar);
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+    .b-price-zero {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    @media (prefers-color-scheme: dark) {
+      .b-price-high { background: #450a0a; color: #fca5a5; border-color: #b91c1c; }
+      .b-price-zero { background: #052e16; color: #86efac; border-color: #15803d; }
+    }
 
     /* Tierlist */
     .tier-section { margin-bottom: 24px; }
@@ -321,7 +340,7 @@
         <button data-base="b2" class="btn base-btn">Baza 2 (Południe)</button>
         <span class="divider"></span>
         <button id="book-toggle" class="btn btn-book">📅 Tylko z rezerwacją</button>
-        <button id="star-toggle" class="btn">★ Wybrane (<span id="star-count">0</span>)</button>
+        <button id="star-toggle" class="btn">★ Wybrane (<span id="star-count">0</span><span id="star-cost"></span>)</button>
       </div>
       <span class="count-pill" id="visible-count"></span>
     </div>
@@ -398,6 +417,7 @@
         id: "ryten-kvalvika", tier: "S", type: "hike", base: "b2",
         title: "Ryten (543 m) + plaża Kvalvika", time: "4–5 h (pętla)",
         book: false, bookNote: "Bez rezerwacji",
+        cost: 0, costLabel: "Darmowe (parking ~40 zł/auto)",
         x: 136, y: 204,
         desc: "Absolutny numer 1 na Lofotach: spektakularny widok ze szczytu pionowo w dół na dziką arktyczną plażę Kvalvika + zejście na sam piasek.",
         url: "https://www.68north.com/lofoten-hikes/hiking-ryten/"
@@ -406,6 +426,7 @@
         id: "reine-kayak", tier: "S", type: "activity", base: "b2",
         title: "Kajaki morskie po Reinefjordzie", time: "3–4 h",
         book: true, bookNote: "Rezerwuj 2–4 tyg. wcześniej",
+        cost: 450, costLabel: "~390–500 zł/os.",
         x: 102, y: 244,
         desc: "Pływanie kajakiem u stóp 1000-metrowych granitowych ścian i czerwonych domków rorbu. Zupełnie inna perspektywa niż z lądu.",
         url: "https://reineadventure.com/"
@@ -414,6 +435,7 @@
         id: "trollfjord", tier: "S", type: "activity", base: "b1",
         title: "Rejs na Trollfjord (elektryczny katamaran / RIB)", time: "3–4 h",
         book: true, bookNote: "Rezerwuj 2–4 tyg. wcześniej",
+        cost: 600, costLabel: "~550–700 zł/os.",
         x: 632, y: 88,
         desc: "Wąski, 2-kilometrowy fiord o pionowych ścianach (dostępny tylko od wody) + obserwacja orłów bielików. Cichy Brim Explorer albo szybki RIB ze Svolvær.",
         url: "https://brimexplorer.com/"
@@ -422,6 +444,7 @@
         id: "bunes-helvetestind", tier: "S", type: "hike", base: "b2",
         title: "Prom przez fiord: Bunes Beach + Helvetestind (602 m)", time: "5–6 h + prom",
         book: false, bookNote: "Prom z Reine – sprawdź rozkład / kup wcześniej w szczycie",
+        cost: 105, costLabel: "~100 zł/os. (prom w 2 str.)",
         x: 72, y: 226,
         desc: "Mały lokalny prom z Reine do Vindstad → spacer na dziką plażę Bunes otoczoną klifami → wejście na Helvetestind z widokiem jak z innej planety.",
         url: "https://www.68north.com/lofoten-hikes/hiking-helvetestind/"
@@ -430,6 +453,7 @@
         id: "hermannsdalstind", tier: "S", type: "hike", base: "b2",
         title: "Hermannsdalstind (1029 m)", time: "7–9 h (~18 km)",
         book: false, bookNote: "Bez rezerwacji",
+        cost: 0, costLabel: "Darmowe",
         x: 62, y: 266,
         desc: "Najwyższy szczyt zachodnich Lofotów (Moskenesøy). Królewski, całodniowy trekking górski dla osób z dobrą kondycją – wysokogórski klimat i dzikie jeziora.",
         url: "https://www.68north.com/lofoten-hikes/hiking-hermannsdalstind/"
@@ -438,6 +462,7 @@
         id: "reinebringen", tier: "S", type: "hike", base: "b2",
         title: "Reinebringen (448 m) – wieczorne wejście", time: "1,5–2 h",
         book: false, bookNote: "Bez rezerwacji (płatny parking)",
+        cost: 0, costLabel: "Darmowe (parking ~60 zł/auto)",
         x: 84, y: 256,
         desc: "1 978 kamiennych schodów ułożonych przez Szerpów na najsłynniejszy widok Norwegii. Najlepiej iść po 19:30–20:00, gdy zejdą tłumy.",
         url: "https://www.68north.com/lofoten-hikes/hiking-reinebringen/"
@@ -448,6 +473,7 @@
         id: "cycling-lofoten", tier: "A", type: "activity", base: "b1",
         title: "Rower / e-bike: Svolvær → Henningsvær lub pętla Gimsøya", time: "3–5 h (35–55 km)",
         book: true, bookNote: "Rezerwuj e-bike 1–3 tyg. wcześniej",
+        cost: 280, costLabel: "~170 zł (zwykły) / ~240–320 zł (e-bike)",
         x: 492, y: 158,
         desc: "Świetne trasy wzdłuż wybrzeża (część EuroVelo 1): klasyk Svolvær → Kabelvåg → Henningsvær (~25 km w jedną stronę) albo płaska, pusta pętla wokół wyspy Gimsøya (~35 km). Wypożyczalnia: Lofoten Bike (e-bike pomaga przy wietrze!).",
         url: "https://lofotenbike.no/",
@@ -458,6 +484,7 @@
         id: "hov-horses", tier: "A", type: "activity", base: "b1",
         title: "Konie islandzkie po arktycznej plaży (Hov Gård)", time: "1,5–3 h",
         book: true, bookNote: "Rezerwuj 2–4 tyg. wcześniej",
+        cost: 520, costLabel: "~480–560 zł/os. (1,5 h)",
         x: 396, y: 100,
         desc: "Jazda konna po białych plażach wyspy Gimsøya – szczególnie magiczna w wieczornym świetle dnia polarnego (są też grupy dla początkujących).",
         url: "https://hovgard.no/en/"
@@ -466,6 +493,7 @@
         id: "ballstad-diving", tier: "A", type: "activity", base: "b2",
         title: "Snorkeling / nurkowanie w Arktyce (Ballstad)", time: "3–4 h",
         book: true, bookNote: "Rezerwuj 2–3 tyg. wcześniej",
+        cost: 620, costLabel: "~590–750 zł/os.",
         x: 252, y: 204,
         desc: "Krystalicznie czysta woda, lasy kelpowe i bogate życie podwodne w suchych skafandrach lub grubych piankach (Lofoten Diving).",
         url: "https://www.lofotendiving.com/"
@@ -474,6 +502,7 @@
         id: "sauna", tier: "A", type: "activity", base: "b1",
         title: "Pływająca sauna nad fiordem + morsowanie", time: "1,5–2 h",
         book: true, bookNote: "Rezerwuj kilka dni–2 tyg. wcześniej",
+        cost: 115, costLabel: "~95–130 zł/os. (wspólna)",
         x: 526, y: 152,
         desc: "Idealna regeneracja po długim trekkingu: gorąca sauna z panoramicznym oknem na góry i skok prosto do lodowatego fiordu (Svolvær / Reine / Nusfjord).",
         url: "https://lofotensauna.com/"
@@ -482,6 +511,7 @@
         id: "himmeltindan", tier: "A", type: "hike", base: "b2",
         title: "Himmeltindan (964 m) + plaża Haukland", time: "4–6 h",
         book: false, bookNote: "Bez rezerwacji",
+        cost: 0, costLabel: "Darmowe (parking ~40 zł/auto)",
         x: 254, y: 150,
         desc: "Najwyższy szczyt wyspy Vestvågøy (~950 m przewyższenia) z obłędnym widokiem na rajską białą plażę Haukland. Świetny w dzień przejazdu między Bazą 1 a 2.",
         url: "https://www.68north.com/lofoten-hikes/hiking-himmeltindan/"
@@ -490,6 +520,7 @@
         id: "matmora", tier: "A", type: "hike", base: "b1",
         title: "Matmora (788 m) – dzika grań nad oceanem", time: "4–6 h (~12 km)",
         book: false, bookNote: "Bez rezerwacji",
+        cost: 0, costLabel: "Darmowe",
         x: 496, y: 74,
         desc: "Długa, fantastyczna trasa graniowa na północnym wybrzeżu Austvågøy z widokiem na otwarty ocean i bez tłumów znanych z południa.",
         url: "https://www.68north.com/lofoten-hikes/hiking-matmora/"
@@ -498,6 +529,7 @@
         id: "festvagtind", tier: "A", type: "hike", base: "b1",
         title: "Festvågtind (541 m) nad Henningsvær", time: "2,5–3 h",
         book: false, bookNote: "Bez rezerwacji",
+        cost: 0, costLabel: "Darmowe",
         x: 454, y: 154,
         desc: "Krótszy, ale stromy i skalisty szlak dający pionowy widok wprost na archipelag wysepek Henningsvær. Idealny w parze z kawą w porcie.",
         url: "https://www.68north.com/lofoten-hikes/hiking-festvagtind/"
@@ -506,6 +538,7 @@
         id: "henningsvaer-kaviar", tier: "A", type: "activity", base: "b1",
         title: "Henningsvær + galeria KaviarFactory (+ kajaki)", time: "2–4 h",
         book: false, bookNote: "Bez rezerwacji (kajaki wcześniej)",
+        cost: 55, costLabel: "Miasto 0 zł / KaviarFactory ~55 zł",
         x: 444, y: 170,
         desc: "„Wenecja Północy”: port, słynne boisko na skale, świetne kawiarnie i znakomita galeria sztuki współczesnej w starej fabryce kawioru (lub kajaki z Lofoten Aktiv).",
         url: "https://kaviarfactory.com/"
@@ -514,6 +547,7 @@
         id: "munken", tier: "A", type: "hike", base: "b2",
         title: "Munken (797 m)", time: "5–6 h",
         book: false, bookNote: "Bez rezerwacji",
+        cost: 0, costLabel: "Darmowe",
         x: 74, y: 274,
         desc: "Nieco krótsza alternatywa dla Hermannsdalstinda: malownicza górska trasa wśród jezior i grani z potężnym widokiem na najwyższe ściany Moskenesøy.",
         url: "https://www.68north.com/lofoten-hikes/hiking-munken/"
@@ -522,6 +556,7 @@
         id: "floya", tier: "A", type: "hike", base: "b1",
         title: "Fløya & Djevelporten (590 m)", time: "2,5–3 h",
         book: false, bookNote: "Bez rezerwacji",
+        cost: 0, costLabel: "Darmowe",
         x: 556, y: 132,
         desc: "Konkretny, stromy szlak tuż nad Svolvær z fotogeniczną skałą „Brama Diabła” i panoramą fiordu. Super na rozgrzewkę w dzień przylotu.",
         url: "https://visitlofoten.com/en/guide/floya-and-djevelporten-590-m/"
@@ -530,6 +565,7 @@
         id: "nusfjord", tier: "A", type: "activity", base: "b2",
         title: "Nusfjord (historyczna wioska + piekarnia + spa)", time: "2–3 h",
         book: false, bookNote: "Wioska bez rezerwacji (spa wcześniej)",
+        cost: 40, costLabel: "~40 zł/os. (wstęp do wioski)",
         x: 184, y: 214,
         desc: "Najlepiej zachowana stara wioska rybacka na Lofotach: drewniane rorbu, kultowa piekarnia z bułeczkami cynamonowymi i jacuzzi/sauna nad zatoką.",
         url: "https://nusfjord.com/"
@@ -540,6 +576,7 @@
         id: "unstad-surf", tier: "B", type: "activity", base: "b1",
         title: "Surfing arktyczny w zatoce Unstad (opcjonalnie)", time: "pół dnia",
         book: true, bookNote: "Rezerwuj 2–4 tyg. wcześniej",
+        cost: 600, costLabel: "~550–680 zł/os. (lekcja + sprzęt)",
         x: 274, y: 122,
         desc: "Zatoka warta zobaczenia nawet z brzegu (świetne bułeczki cynamonowe!). Mają lekcje dla początkujących w grubych piankach 6 mm, ale do nauki od zera taniej i łatwiej w ciepłej wodzie.",
         url: "https://www.unstadarcticsurf.com/"
@@ -548,6 +585,7 @@
         id: "fishing", tier: "B", type: "activity", base: "b1",
         title: "Wędkarstwo morskie (dorsz / halibut)", time: "3–4 h",
         book: true, bookNote: "Rezerwuj 1–3 tyg. wcześniej",
+        cost: 540, costLabel: "~480–600 zł/os.",
         x: 562, y: 158,
         desc: "Wypłynięcie kutrem ze Svolvær na łowiska Vestfjordu (sprzęt w cenie, często łowi się ogromnego dorsza na kolację w domku).",
         url: "https://www.xxlofoten.no/"
@@ -556,6 +594,7 @@
         id: "horseid", tier: "B", type: "hike", base: "b2",
         title: "Prom + dzika plaża Horseid Beach", time: "4–5 h + prom",
         book: false, bookNote: "Prom z Reine (Kjerkfjorden)",
+        cost: 105, costLabel: "~100 zł/os. (prom w 2 str.)",
         x: 84, y: 214,
         desc: "Jeszcze bardziej dzika i pusta siostra Bunes Beach – dostępna tym samym promem z Reine (przystanek Kjerkfjorden) i spacerem przez przełęcz.",
         url: "https://www.68north.com/lofoten-hikes/hiking-horseid-beach/"
@@ -564,6 +603,7 @@
         id: "lofotr", tier: "B", type: "activity", base: "b1",
         title: "Lofotr Viking Museum (plan na deszcz!)", time: "2–3 h",
         book: false, bookNote: "Bez rezerwacji",
+        cost: 95, costLabel: "~95 zł/os.",
         x: 318, y: 136,
         desc: "Rekonstrukcja największego odkrytego długiego domu wikingów (83 m) w Borg – najlepsza opcja na dzień, gdy nad górami wiszą ciężkie chmury i leje.",
         url: "https://www.lofotr.no/en/"
@@ -572,6 +612,7 @@
         id: "hoven", tier: "B", type: "hike", base: "b1",
         title: "Hoven (368 m) – słońce o północy", time: "1,5 h",
         book: false, bookNote: "Bez rezerwacji",
+        cost: 0, costLabel: "Darmowe",
         x: 412, y: 112,
         desc: "Krótki, łatwy wypad na samotną górkę nad płaską Gimsøya – idealny na późny wieczór (23:00) z panoramą 360° nad oceanem.",
         url: "https://www.68north.com/lofoten-hikes/hiking-hoven/"
@@ -580,6 +621,7 @@
         id: "stornappstinden", tier: "B", type: "hike", base: "b2",
         title: "Stornappstinden (740 m) lub Mannen (400 m)", time: "1,5–4 h",
         book: false, bookNote: "Bez rezerwacji",
+        cost: 0, costLabel: "Darmowe",
         x: 196, y: 194,
         desc: "Świetne szlaki po drodze między bazami: mocniejszy Stornappstinden (3–4 h) albo szybki, pocztówkowy Mannen (1,5 h) nad Haukland.",
         url: "https://www.68north.com/lofoten-hikes/hiking-stornappstinden/"
@@ -601,9 +643,21 @@
       starred: new Set(JSON.parse(localStorage.getItem("lofoten_starred") || "[]"))
     };
 
+    function priceBadge(it) {
+      const cls = it.cost === 0 ? "b-price-zero" : (it.cost >= 350 ? "b-price-high" : "b-price-mid");
+      const icon = it.cost === 0 ? "💚" : "💰";
+      return `<span class="badge ${cls}">${icon} ${it.costLabel}</span>`;
+    }
+
+    function updateStarSummary() {
+      document.getElementById("star-count").textContent = state.starred.size;
+      const sum = items.filter(it => state.starred.has(it.id)).reduce((acc, it) => acc + (it.cost || 0), 0);
+      document.getElementById("star-cost").textContent = sum > 0 ? ` • ~${sum.toLocaleString("pl-PL")} zł/os.` : "";
+    }
+
     function saveStarred() {
       localStorage.setItem("lofoten_starred", JSON.stringify([...state.starred]));
-      document.getElementById("star-count").textContent = state.starred.size;
+      updateStarSummary();
     }
 
     function getFiltered() {
@@ -619,7 +673,7 @@
     function renderAll() {
       const filtered = getFiltered();
       document.getElementById("visible-count").textContent = `Pokazano: ${filtered.length} / ${items.length}`;
-      document.getElementById("star-count").textContent = state.starred.size;
+      updateStarSummary();
 
       if (filtered.length && !filtered.some(x => x.id === state.selectedId)) {
         state.selectedId = filtered[0].id;
@@ -682,6 +736,7 @@
         <span class="badge tier-${it.tier}">${it.tier}-Tier</span>
         <span class="badge ${it.type === "hike" ? "b-hike" : "b-act"}">${it.type === "hike" ? "Szlak" : "Aktywność"}</span>
         <span class="badge b-loc">${it.base === "b1" ? "Baza 1 (Północ)" : "Baza 2 (Południe)"}</span>
+        ${priceBadge(it)}
         ${it.book ? `<span class="badge b-book">📅 ${it.bookNote}</span>` : `<span class="badge b-free">⚡ ${it.bookNote}</span>`}
         <span class="detail-title">${it.title}</span>
         <span class="card-time">(${it.time})</span>
@@ -720,6 +775,7 @@
               <div class="card-badges" style="margin:6px 0 8px">
                 <span class="badge ${it.type === "hike" ? "b-hike" : "b-act"}">${it.type === "hike" ? "🏔️ Szlak" : "🌊 Aktywność"}</span>
                 <span class="badge b-loc">${it.base === "b1" ? "Baza 1" : "Baza 2"}</span>
+                ${priceBadge(it)}
                 ${it.book ? `<span class="badge b-book">📅 ${it.bookNote}</span>` : `<span class="badge b-free">⚡ ${it.bookNote}</span>`}
               </div>
               <p class="card-desc">${it.desc}</p>
