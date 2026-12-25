@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lofoty – interaktywna mapa planu na 10 dni</title>
+  <title>Lofoty – mapa i tierlista aktywności (10 dni)</title>
   <style>
     :root {
       --bg: #f8fafc;
       --card: #ffffff;
+      --card-hover: #f1f5f9;
       --sidebar: #e2e8f0;
       --border: #cbd5e1;
       --fg: #0f172a;
@@ -17,12 +18,19 @@
       --c-base: #e11d48;
       --c-hike: #16a34a;
       --c-act: #0284c7;
+      --c-book-bg: #fef3c7;
+      --c-book-fg: #92400e;
+      --c-book-bd: #f59e0b;
+      --s-tier: #dc2626;
+      --a-tier: #d97706;
+      --b-tier: #2563eb;
       --link: #2563eb;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #0f172a;
         --card: #1e293b;
+        --card-hover: #273449;
         --sidebar: #334155;
         --border: #475569;
         --fg: #f8fafc;
@@ -32,127 +40,294 @@
         --c-base: #f43f5e;
         --c-hike: #22c55e;
         --c-act: #38bdf8;
+        --c-book-bg: #451a03;
+        --c-book-fg: #fcd34d;
+        --c-book-bd: #d97706;
+        --s-tier: #ef4444;
+        --a-tier: #f59e0b;
+        --b-tier: #60a5fa;
         --link: #60a5fa;
       }
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px;
+      padding: 20px 16px 48px;
       background: var(--bg);
       color: var(--fg);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.5;
     }
-    .container { max-width: 960px; margin: 0 auto; }
-    header { margin-bottom: 14px; }
-    h1 { margin: 0 0 4px 0; font-size: 1.35rem; }
-    .subtitle { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header { margin-bottom: 18px; }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; line-height: 1.25; }
+    .subtitle { margin: 0; font-size: 0.92rem; color: var(--muted); }
+
+    /* Bases Strip */
+    .bases-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .base-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .base-box h2 {
+      margin: 0 0 4px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .base-days {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--sidebar);
+      color: var(--fg);
+      white-space: nowrap;
+    }
+    .base-box p { margin: 0; font-size: 0.82rem; color: var(--muted); }
+
+    /* Filter Bar */
     .controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .filter-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card);
+    }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .divider { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+    .btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
       color: var(--fg);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
+      transition: all 0.12s ease;
     }
-    .filter-btn.active {
+    .btn:hover { background: var(--card-hover); }
+    .btn.active {
       background: var(--primary);
       color: var(--primary-fg);
       border-color: var(--primary);
     }
-    .hint { font-size: 0.8rem; color: var(--muted); }
+    .btn-book.active {
+      background: var(--c-book-bd);
+      color: #fff;
+      border-color: var(--c-book-bd);
+    }
+
+    /* Map */
     .map-card {
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--card);
       overflow: hidden;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     svg { width: 100%; height: auto; display: block; user-select: none; }
     .pin { cursor: pointer; }
     .pin:hover { filter: brightness(1.15); }
-    .detail-card {
+
+    .detail-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 14px 16px;
-      border-radius: 12px;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 22px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card);
     }
-    .detail-main { flex: 1; min-width: 220px; }
-    .detail-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .detail-main { flex: 1; min-width: 240px; }
+    .detail-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .detail-title { font-weight: 700; font-size: 0.98rem; }
+    .detail-desc { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+    /* Badges */
     .badge {
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #fff;
-    }
-    .title { font-weight: 700; font-size: 1rem; }
-    .day { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.82rem; color: var(--muted); }
-    .desc { margin: 0; font-size: 0.88rem; color: var(--muted); }
-    .guide-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--link);
-      font-size: 0.85rem;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
       font-weight: 600;
-      text-decoration: none;
       white-space: nowrap;
     }
-    .guide-link:hover { text-decoration: underline; }
-    .legend {
+    .b-hike { background: var(--c-hike); color: #fff; }
+    .b-act { background: var(--c-act); color: #fff; }
+    .b-base { background: var(--c-base); color: #fff; }
+    .b-loc { background: var(--sidebar); color: var(--fg); }
+    .b-book {
+      background: var(--c-book-bg);
+      color: var(--c-book-fg);
+      border: 1px solid var(--c-book-bd);
+    }
+    .b-free {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    /* Tierlist */
+    .tier-section { margin-bottom: 24px; }
+    .tier-header {
       display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 12px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--border);
+    }
+    .tier-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .tier-S { background: var(--s-tier); }
+    .tier-A { background: var(--a-tier); }
+    .tier-B { background: var(--b-tier); }
+    .tier-title { margin: 0; font-size: 1.05rem; }
+    .tier-sub { font-size: 0.82rem; color: var(--muted); font-weight: 400; margin-left: 6px; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 10px;
+    }
+    .item-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .item-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { margin: 0; font-size: 0.95rem; font-weight: 700; }
+    .card-time { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+    .card-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .card-desc { margin: 0; font-size: 0.83rem; color: var(--muted); }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
       font-size: 0.8rem;
+    }
+    .card-actions { display: flex; gap: 8px; align-items: center; }
+    .link-btn {
+      color: var(--link);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .link-btn:hover { text-decoration: underline; }
+    .map-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .map-btn:hover { color: var(--fg); text-decoration: underline; }
+    .star-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      cursor: pointer;
+      font-size: 0.82rem;
       color: var(--muted);
     }
-    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .star-btn.starred {
+      background: var(--c-book-bg);
+      border-color: var(--c-book-bd);
+      color: var(--c-book-fg);
+      font-weight: 700;
+    }
+    .empty-msg { font-size: 0.85rem; color: var(--muted); font-style: italic; padding: 8px 0; }
+    .count-pill { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Lofoty – mapa 10-dniowego planu (50% trekking / 50% inne aktywności)</h1>
-      <p class="subtitle">2 bazy noclegowe (Svolvær + Reine) • kliknij dowolny punkt, aby zobaczyć szczegóły i link do przewodnika</p>
+      <h1>Lofoty – mapa i tierlista pomysłów (~10 dni)</h1>
+      <p class="subtitle">Zamiast sztywnego grafiku: 2 bazy noclegowe i 22 propozycje (~2× więcej niż czasu), żeby wybierać na miejscu pod pogodę i nastrój. Z wyraźnym oznaczeniem, co trzeba rezerwować wcześniej.</p>
     </header>
 
-    <div class="controls">
-      <div class="btn-group">
-        <button data-filter="all" class="filter-btn active">Wszystkie</button>
-        <button data-filter="base" class="filter-btn">Bazy (2)</button>
-        <button data-filter="hike" class="filter-btn">Szlaki</button>
-        <button data-filter="activity" class="filter-btn">Inne aktywności</button>
+    <!-- Bases Recommendation -->
+    <section class="bases-grid" aria-label="Gdzie spać i ile czasu">
+      <div class="base-box">
+        <h2><span>📍 Baza 1: Svolvær / Henningsvær</span> <span class="base-days">4–5 nocy</span></h2>
+        <p>Północ i środek archipelagu (~2,5 h z lotniska Evenes EVE). Najlepsza baza pod Trollfjord, surfing w Unstad, konie na Gimsøya, Matmorę i Festvågtind. <br><strong style="color:var(--c-book-fg)">📅 Auto i domki: rezerwuj 4–6 mies. wcześniej.</strong></p>
       </div>
-      <span class="hint">Kliknij punkt na mapie</span>
+      <div class="base-box">
+        <h2><span>📍 Baza 2: Reine / Sakrisøy / Sørvågen</span> <span class="base-days">4–5 nocy</span></h2>
+        <p>Najbardziej dramatyczne góry i fiordy (~1,5–2 h od Bazy 1). Baza pod kajaki w Reinefjordzie, Ryten/Kvalvikę, Hermannsdalstind, Bunes Beach, Nusfjord i Reinebringen. <br><strong style="color:var(--c-book-fg)">📅 Domki rorbu: rezerwuj 4–6 mies. wcześniej.</strong></p>
+      </div>
+      <div class="base-box">
+        <h2><span>✈️ Powrót: Lødingen / Harstad (opcj.)</span> <span class="base-days">0–1 noc</span></h2>
+        <p>Jeśli masz poranny lot z Evenes (EVE), warto ostatnią noc spędzić ~1 h od lotniska zamiast jechać rano 4 h z Reine.</p>
+      </div>
+    </section>
+
+    <!-- Unified Filters -->
+    <div class="controls">
+      <div class="filter-row">
+        <button data-type="all" class="btn type-btn active">Wszystkie</button>
+        <button data-type="hike" class="btn type-btn">🏔️ Szlaki</button>
+        <button data-type="activity" class="btn type-btn">🌊 Inne aktywności</button>
+        <span class="divider"></span>
+        <button data-base="all" class="btn base-btn active">Całe Lofoty</button>
+        <button data-base="b1" class="btn base-btn">Baza 1 (Północ)</button>
+        <button data-base="b2" class="btn base-btn">Baza 2 (Południe)</button>
+        <span class="divider"></span>
+        <button id="book-toggle" class="btn btn-book">📅 Tylko z rezerwacją</button>
+        <button id="star-toggle" class="btn">★ Wybrane (<span id="star-count">0</span>)</button>
+      </div>
+      <span class="count-pill" id="visible-count"></span>
     </div>
 
-    <div class="map-card">
+    <!-- Interactive Map -->
+    <div class="map-card" id="map-anchor">
       <svg id="lofoten-map" viewBox="0 0 760 320" role="img" aria-label="Mapa atrakcji Lofotów">
         <defs>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -161,8 +336,8 @@
         </defs>
         <rect width="760" height="320" fill="url(#grid)" />
 
-        <text x="120" y="65" fill="var(--muted)" font-size="12" opacity="0.6" font-style="italic">Morze Norweskie</text>
-        <text x="455" y="285" fill="var(--muted)" font-size="12" opacity="0.6" font-style="italic">Vestfjorden</text>
+        <text x="115" y="62" fill="var(--muted)" font-size="12" opacity="0.55" font-style="italic">Morze Norweskie</text>
+        <text x="455" y="288" fill="var(--muted)" font-size="12" opacity="0.55" font-style="italic">Vestfjorden</text>
 
         <g fill="var(--sidebar)" stroke="var(--border)" stroke-width="1.2">
           <path d="M 46,274 L 60,248 L 76,226 L 94,216 L 116,220 L 122,238 L 106,256 L 88,274 L 62,286 Z" />
@@ -173,143 +348,430 @@
           <path d="M 642,48 L 758,34 L 758,136 L 690,130 L 650,104 Z" />
         </g>
 
-        <g fill="var(--muted)" font-size="11" opacity="0.75" font-weight="500">
-          <text x="58" y="302">Moskenesøya</text>
+        <g fill="var(--muted)" font-size="11" opacity="0.7" font-weight="500">
+          <text x="56" y="302">Moskenesøya</text>
           <text x="148" y="252">Flakstadøya</text>
           <text x="262" y="176">Vestvågøy</text>
           <text x="378" y="148">Gimsøya</text>
           <text x="505" y="112">Austvågøy</text>
         </g>
 
+        <!-- E10 -->
         <path d="M 62,276 C 85,260 112,240 138,218 C 166,204 198,196 238,184 C 282,168 326,154 366,136 C 412,130 456,148 518,144 C 566,138 614,104 662,88 L 742,74"
               fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-dasharray="5 4" opacity="0.85" />
-        <text x="642" y="62" fill="var(--primary)" font-size="12" font-weight="600">E10 → Evenes (EVE)</text>
+        <text x="640" y="62" fill="var(--primary)" font-size="12" font-weight="600">E10 → Evenes (EVE)</text>
         <text x="668" y="76" fill="var(--muted)" font-size="11">~2,5 h ze Svolvær</text>
 
-        <path d="M 94,254 L 74,230" fill="none" stroke="var(--c-act)" stroke-width="1.8" stroke-dasharray="3 2" />
+        <!-- Reinefjord Ferry -->
+        <path d="M 96,254 L 74,228" fill="none" stroke="var(--c-act)" stroke-width="1.8" stroke-dasharray="3 2" />
+        <path d="M 96,254 L 84,218" fill="none" stroke="var(--c-act)" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.7" />
+
+        <!-- Fixed Base Markers -->
+        <g pointer-events="none">
+          <rect x="536" y="136" width="14" height="14" rx="3" fill="var(--c-base)" stroke="var(--card)" stroke-width="2" />
+          <text x="554" y="147" fill="var(--c-base)" font-size="11" font-weight="700">BAZA 1 (Svolvær)</text>
+          <rect x="90" y="248" width="14" height="14" rx="3" fill="var(--c-base)" stroke="var(--card)" stroke-width="2" />
+          <text x="108" y="260" fill="var(--c-base)" font-size="11" font-weight="700">BAZA 2 (Reine)</text>
+        </g>
 
         <g id="pins-layer"></g>
       </svg>
     </div>
 
-    <div class="detail-card">
+    <!-- Selected Map Pin Quick Bar -->
+    <div class="detail-bar" id="detail-bar">
       <div class="detail-main">
-        <div class="detail-head">
-          <span id="d-badge" class="badge"></span>
-          <span id="d-title" class="title"></span>
-          <span id="d-day" class="day"></span>
-        </div>
-        <p id="d-desc" class="desc"></p>
+        <div class="detail-head" id="d-head"></div>
+        <p class="detail-desc" id="d-desc"></p>
       </div>
-      <a id="d-link" href="#" target="_blank" rel="noopener noreferrer" class="guide-link">Otwórz przewodnik ↗</a>
+      <a id="d-link" href="#" target="_blank" rel="noopener noreferrer" class="btn">Przewodnik / rezerwacja ↗</a>
     </div>
 
-    <div class="legend">
-      <span class="legend-item"><span class="dot" style="background:var(--c-base)"></span> Baza noclegowa</span>
-      <span class="legend-item"><span class="dot" style="background:var(--c-hike)"></span> Szlak górski</span>
-      <span class="legend-item"><span class="dot" style="background:var(--c-act)"></span> Inna aktywność outdoor</span>
-    </div>
+    <!-- Tierlist Container -->
+    <div id="tierlist-root"></div>
   </div>
 
   <script>
-    const points = [
-      { id: "svolvaer", x: 544, y: 144, type: "base", label: "Baza 1: Svolvær", day: "Noce 1–4", desc: "Baza północna. Start na Fløya/Djevelporten (590 m), rejs na Trollfjord, wędkarstwo morskie (XXLofoten) i saunę.", url: "https://visitlofoten.com/en/guide/floya-and-djevelporten-590-m/" },
-      { id: "trollfjord", x: 632, y: 88, type: "activity", label: "Trollfjord (RIB / Katamaran)", day: "Dzień 2", desc: "Wąski fiord o 1000-metrowych ścianach i orły bieliki. Rejs elektrycznym katamaranem Brim Explorer lub RIB-em.", url: "https://visitlofoten.com/en/activity/nature-attractions/trollfjord/" },
-      { id: "matmora", x: 496, y: 74, type: "hike", label: "Matmora (788 m)", day: "Alt. Dzień 2", desc: "Długa, dzika grań nad Oceanem Arktycznym (4–6 h, ~12 km). Znacznie mniej ludzi niż na południu.", url: "https://www.68north.com/lofoten-hikes/hiking-matmora/" },
-      { id: "henningsvaer", x: 446, y: 168, type: "activity", label: "Henningsvær + Festvågtind", day: "Dzień 3", desc: "Wejście na Festvågtind (541 m, 2,5–3 h), a po zejściu port, słynne boisko, KaviarFactory lub kajaki morskie.", url: "https://www.68north.com/lofoten-hikes/hiking-festvagtind/" },
-      { id: "hov", x: 396, y: 102, type: "activity", label: "Hov Gård (konie) + Hoven", day: "Dzień 4", desc: "Jazda na koniach islandzkich po arktycznej plaży o zachodzie/północy + opcjonalny Hoven (368 m, 1,5 h).", url: "https://hovgard.no/en/" },
-      { id: "unstad", x: 276, y: 122, type: "activity", label: "Unstad (Surfing arktyczny)", day: "Dzień 4", desc: "Światowej klasy zatoka surfingowa w Arktyce (grube pianki 6 mm, lekcje + kultowe bułeczki cynamonowe).", url: "https://www.unstadarcticsurf.com/" },
-      { id: "himmeltindan", x: 256, y: 152, type: "hike", label: "Himmeltindan (964 m) + Haukland", day: "Dzień 5", desc: "Najwyższy szczyt Vestvågøy (4–6 h) nad białą plażą Haukland. Krótsza opcja: Mannen (400 m, 1,5 h).", url: "https://www.68north.com/lofoten-hikes/hiking-himmeltindan/" },
-      { id: "ballstad", x: 252, y: 204, type: "activity", label: "Ballstad (Snorkeling / Diving)", day: "Dzień 5 / 8", desc: "Snorkeling i nurkowanie w krystalicznej arktycznej wodzie wśród lasów kelpowych (Lofoten Diving).", url: "https://www.lofotendiving.com/" },
-      { id: "nusfjord", x: 184, y: 214, type: "activity", label: "Nusfjord (Skansen + Sauna)", day: "Dzień 8", desc: "Najlepiej zachowana historyczna wioska rybacka, sauna nad zatoką i genialna piekarnia.", url: "https://nusfjord.com/" },
-      { id: "ryten", x: 138, y: 204, type: "hike", label: "Ryten (543 m) + Kvalvika", day: "Dzień 9", desc: "Pełna pętla (4–5 h): widok ze szczytu wprost na dziką plażę Kvalvika + zejście na piasek.", url: "https://www.68north.com/lofoten-hikes/hiking-ryten/" },
-      { id: "reine", x: 96, y: 254, type: "base", label: "Baza 2: Reine / Sakrisøy", day: "Noce 5–8", desc: "Baza południowa. Kajaki morskie po Reinefjordzie (Dzień 6), wieczorne Reinebringen (448 m) i prom na Bunes.", url: "https://reineadventure.com/" },
-      { id: "bunes", x: 72, y: 226, type: "hike", label: "Bunes Beach + Helvetestind (602 m)", day: "Dzień 7 / 8", desc: "Prom z Reine do Vindstad → odizolowana plaża Bunes + szczyt Helvetestind (5–6 h łącznie).", url: "https://www.68north.com/lofoten-hikes/hiking-helvetestind/" },
-      { id: "hermann", x: 64, y: 266, type: "hike", label: "Hermannsdalstind (1029 m) / Munken", day: "Dzień 7", desc: "Królewski dzień górski: najwyższy szczyt Moskenesøy (7–9 h) albo widokowy Munken (797 m, 5–6 h).", url: "https://www.68north.com/lofoten-hikes/hiking-hermannsdalstind/" }
+    const items = [
+      // S-TIER
+      {
+        id: "ryten-kvalvika", tier: "S", type: "hike", base: "b2",
+        title: "Ryten (543 m) + plaża Kvalvika", time: "4–5 h (pętla)",
+        book: false, bookNote: "Bez rezerwacji",
+        x: 136, y: 204,
+        desc: "Absolutny numer 1 na Lofotach: spektakularny widok ze szczytu pionowo w dół na dziką arktyczną plażę Kvalvika + zejście na sam piasek.",
+        url: "https://www.68north.com/lofoten-hikes/hiking-ryten/"
+      },
+      {
+        id: "reine-kayak", tier: "S", type: "activity", base: "b2",
+        title: "Kajaki morskie po Reinefjordzie", time: "3–4 h",
+        book: true, bookNote: "Rezerwuj 2–4 tyg. wcześniej",
+        x: 102, y: 244,
+        desc: "Pływanie kajakiem u stóp 1000-metrowych granitowych ścian i czerwonych domków rorbu. Zupełnie inna perspektywa niż z lądu.",
+        url: "https://reineadventure.com/"
+      },
+      {
+        id: "unstad-surf", tier: "S", type: "activity", base: "b1",
+        title: "Surfing arktyczny w zatoce Unstad", time: "pół dnia",
+        book: true, bookNote: "Rezerwuj 2–4 tyg. wcześniej",
+        x: 274, y: 122,
+        desc: "Światowej klasy spot surfingowy za kołem podbiegunowym. Na miejscu wypożyczysz grube pianki 6 mm, deskę i weźmiesz lekcję (plus kultowe bułeczki cynamonowe).",
+        url: "https://www.unstadarcticsurf.com/"
+      },
+      {
+        id: "trollfjord", tier: "S", type: "activity", base: "b1",
+        title: "Rejs na Trollfjord (elektryczny katamaran / RIB)", time: "3–4 h",
+        book: true, bookNote: "Rezerwuj 2–4 tyg. wcześniej",
+        x: 632, y: 88,
+        desc: "Wąski, 2-kilometrowy fiord o pionowych ścianach (dostępny tylko od wody) + obserwacja orłów bielików. Cichy Brim Explorer albo szybki RIB ze Svolvær.",
+        url: "https://brimexplorer.com/"
+      },
+      {
+        id: "bunes-helvetestind", tier: "S", type: "hike", base: "b2",
+        title: "Prom przez fiord: Bunes Beach + Helvetestind (602 m)", time: "5–6 h + prom",
+        book: false, bookNote: "Prom z Reine – sprawdź rozkład / kup wcześniej w szczycie",
+        x: 72, y: 226,
+        desc: "Mały lokalny prom z Reine do Vindstad → spacer na dziką plażę Bunes otoczoną klifami → wejście na Helvetestind z widokiem jak z innej planety.",
+        url: "https://www.68north.com/lofoten-hikes/hiking-helvetestind/"
+      },
+      {
+        id: "hermannsdalstind", tier: "S", type: "hike", base: "b2",
+        title: "Hermannsdalstind (1029 m)", time: "7–9 h (~18 km)",
+        book: false, bookNote: "Bez rezerwacji",
+        x: 62, y: 266,
+        desc: "Najwyższy szczyt zachodnich Lofotów (Moskenesøy). Królewski, całodniowy trekking górski dla osób z dobrą kondycją – wysokogórski klimat i dzikie jeziora.",
+        url: "https://www.68north.com/lofoten-hikes/hiking-hermannsdalstind/"
+      },
+      {
+        id: "reinebringen", tier: "S", type: "hike", base: "b2",
+        title: "Reinebringen (448 m) – wieczorne wejście", time: "1,5–2 h",
+        book: false, bookNote: "Bez rezerwacji (płatny parking)",
+        x: 84, y: 256,
+        desc: "1 978 kamiennych schodów ułożonych przez Szerpów na najsłynniejszy widok Norwegii. Najlepiej iść po 19:30–20:00, gdy zejdą tłumy.",
+        url: "https://www.68north.com/lofoten-hikes/hiking-reinebringen/"
+      },
+
+      // A-TIER
+      {
+        id: "hov-horses", tier: "A", type: "activity", base: "b1",
+        title: "Konie islandzkie po arktycznej plaży (Hov Gård)", time: "1,5–3 h",
+        book: true, bookNote: "Rezerwuj 2–4 tyg. wcześniej",
+        x: 396, y: 100,
+        desc: "Jazda konna po białych plażach wyspy Gimsøya – szczególnie magiczna w wieczornym świetle dnia polarnego (są też grupy dla początkujących).",
+        url: "https://hovgard.no/en/"
+      },
+      {
+        id: "ballstad-diving", tier: "A", type: "activity", base: "b2",
+        title: "Snorkeling / nurkowanie w Arktyce (Ballstad)", time: "3–4 h",
+        book: true, bookNote: "Rezerwuj 2–3 tyg. wcześniej",
+        x: 252, y: 204,
+        desc: "Krystalicznie czysta woda, lasy kelpowe i bogate życie podwodne w suchych skafandrach lub grubych piankach (Lofoten Diving).",
+        url: "https://www.lofotendiving.com/"
+      },
+      {
+        id: "sauna", tier: "A", type: "activity", base: "b1",
+        title: "Pływająca sauna nad fiordem + morsowanie", time: "1,5–2 h",
+        book: true, bookNote: "Rezerwuj kilka dni–2 tyg. wcześniej",
+        x: 526, y: 152,
+        desc: "Idealna regeneracja po długim trekkingu: gorąca sauna z panoramicznym oknem na góry i skok prosto do lodowatego fiordu (Svolvær / Reine / Nusfjord).",
+        url: "https://lofotensauna.com/"
+      },
+      {
+        id: "himmeltindan", tier: "A", type: "hike", base: "b2",
+        title: "Himmeltindan (964 m) + plaża Haukland", time: "4–6 h",
+        book: false, bookNote: "Bez rezerwacji",
+        x: 254, y: 150,
+        desc: "Najwyższy szczyt wyspy Vestvågøy (~950 m przewyższenia) z obłędnym widokiem na rajską białą plażę Haukland. Świetny w dzień przejazdu między Bazą 1 a 2.",
+        url: "https://www.68north.com/lofoten-hikes/hiking-himmeltindan/"
+      },
+      {
+        id: "matmora", tier: "A", type: "hike", base: "b1",
+        title: "Matmora (788 m) – dzika grań nad oceanem", time: "4–6 h (~12 km)",
+        book: false, bookNote: "Bez rezerwacji",
+        x: 496, y: 74,
+        desc: "Długa, fantastyczna trasa graniowa na północnym wybrzeżu Austvågøy z widokiem na otwarty ocean i bez tłumów znanych z południa.",
+        url: "https://www.68north.com/lofoten-hikes/hiking-matmora/"
+      },
+      {
+        id: "festvagtind", tier: "A", type: "hike", base: "b1",
+        title: "Festvågtind (541 m) nad Henningsvær", time: "2,5–3 h",
+        book: false, bookNote: "Bez rezerwacji",
+        x: 454, y: 154,
+        desc: "Krótszy, ale stromy i skalisty szlak dający pionowy widok wprost na archipelag wysepek Henningsvær. Idealny w parze z kawą w porcie.",
+        url: "https://www.68north.com/lofoten-hikes/hiking-festvagtind/"
+      },
+      {
+        id: "henningsvaer-kaviar", tier: "A", type: "activity", base: "b1",
+        title: "Henningsvær + galeria KaviarFactory (+ kajaki)", time: "2–4 h",
+        book: false, bookNote: "Bez rezerwacji (kajaki wcześniej)",
+        x: 444, y: 170,
+        desc: "„Wenecja Północy”: port, słynne boisko na skale, świetne kawiarnie i znakomita galeria sztuki współczesnej w starej fabryce kawioru (lub kajaki z Lofoten Aktiv).",
+        url: "https://kaviarfactory.com/"
+      },
+      {
+        id: "munken", tier: "A", type: "hike", base: "b2",
+        title: "Munken (797 m)", time: "5–6 h",
+        book: false, bookNote: "Bez rezerwacji",
+        x: 74, y: 274,
+        desc: "Nieco krótsza alternatywa dla Hermannsdalstinda: malownicza górska trasa wśród jezior i grani z potężnym widokiem na najwyższe ściany Moskenesøy.",
+        url: "https://www.68north.com/lofoten-hikes/hiking-munken/"
+      },
+      {
+        id: "floya", tier: "A", type: "hike", base: "b1",
+        title: "Fløya & Djevelporten (590 m)", time: "2,5–3 h",
+        book: false, bookNote: "Bez rezerwacji",
+        x: 556, y: 132,
+        desc: "Konkretny, stromy szlak tuż nad Svolvær z fotogeniczną skałą „Brama Diabła” i panoramą fiordu. Super na rozgrzewkę w dzień przylotu.",
+        url: "https://visitlofoten.com/en/guide/floya-and-djevelporten-590-m/"
+      },
+      {
+        id: "nusfjord", tier: "A", type: "activity", base: "b2",
+        title: "Nusfjord (historyczna wioska + piekarnia + spa)", time: "2–3 h",
+        book: false, bookNote: "Wioska bez rezerwacji (spa wcześniej)",
+        x: 184, y: 214,
+        desc: "Najlepiej zachowana stara wioska rybacka na Lofotach: drewniane rorbu, kultowa piekarnia z bułeczkami cynamonowymi i jacuzzi/sauna nad zatoką.",
+        url: "https://nusfjord.com/"
+      },
+
+      // B-TIER
+      {
+        id: "fishing", tier: "B", type: "activity", base: "b1",
+        title: "Wędkarstwo morskie (dorsz / halibut)", time: "3–4 h",
+        book: true, bookNote: "Rezerwuj 1–3 tyg. wcześniej",
+        x: 562, y: 158,
+        desc: "Wypłynięcie kutrem ze Svolvær na łowiska Vestfjordu (sprzęt w cenie, często łowi się ogromnego dorsza na kolację w domku).",
+        url: "https://www.xxlofoten.no/"
+      },
+      {
+        id: "horseid", tier: "B", type: "hike", base: "b2",
+        title: "Prom + dzika plaża Horseid Beach", time: "4–5 h + prom",
+        book: false, bookNote: "Prom z Reine (Kjerkfjorden)",
+        x: 84, y: 214,
+        desc: "Jeszcze bardziej dzika i pusta siostra Bunes Beach – dostępna tym samym promem z Reine (przystanek Kjerkfjorden) i spacerem przez przełęcz.",
+        url: "https://www.68north.com/lofoten-hikes/hiking-horseid-beach/"
+      },
+      {
+        id: "lofotr", tier: "B", type: "activity", base: "b1",
+        title: "Lofotr Viking Museum (plan na deszcz!)", time: "2–3 h",
+        book: false, bookNote: "Bez rezerwacji",
+        x: 318, y: 136,
+        desc: "Rekonstrukcja największego odkrytego długiego domu wikingów (83 m) w Borg – najlepsza opcja na dzień, gdy nad górami wiszą ciężkie chmury i leje.",
+        url: "https://www.lofotr.no/en/"
+      },
+      {
+        id: "hoven", tier: "B", type: "hike", base: "b1",
+        title: "Hoven (368 m) – słońce o północy", time: "1,5 h",
+        book: false, bookNote: "Bez rezerwacji",
+        x: 412, y: 112,
+        desc: "Krótki, łatwy wypad na samotną górkę nad płaską Gimsøya – idealny na późny wieczór (23:00) z panoramą 360° nad oceanem.",
+        url: "https://www.68north.com/lofoten-hikes/hiking-hoven/"
+      },
+      {
+        id: "stornappstinden", tier: "B", type: "hike", base: "b2",
+        title: "Stornappstinden (740 m) lub Mannen (400 m)", time: "1,5–4 h",
+        book: false, bookNote: "Bez rezerwacji",
+        x: 196, y: 194,
+        desc: "Świetne szlaki po drodze między bazami: mocniejszy Stornappstinden (3–4 h) albo szybki, pocztówkowy Mannen (1,5 h) nad Haukland.",
+        url: "https://www.68north.com/lofoten-hikes/hiking-stornappstinden/"
+      }
     ];
 
-    const typeMeta = {
-      base:     { color: "var(--c-base)", badge: "Baza noclegowa" },
-      hike:     { color: "var(--c-hike)", badge: "Trekking" },
-      activity: { color: "var(--c-act)",  badge: "Inna aktywność" }
+    const tierMeta = {
+      S: { name: "S-Tier – Absolutne hity", sub: "rzeczy, dla których jedzie się na Lofoty" },
+      A: { name: "A-Tier – Świetne opcje", sub: "dobieraj zależnie od pogody i nastroju" },
+      B: { name: "B-Tier – Fajne dodatki", sub: "mniej tłumów, krótsze wyskoki i plan na deszcz" }
     };
 
-    const layer = document.getElementById("pins-layer");
-    let activeId = "reine";
-    let currentFilter = "all";
+    const state = {
+      type: "all",
+      base: "all",
+      onlyBook: false,
+      onlyStar: false,
+      selectedId: "ryten-kvalvika",
+      starred: new Set(JSON.parse(localStorage.getItem("lofoten_starred") || "[]"))
+    };
 
-    function renderPins() {
+    function saveStarred() {
+      localStorage.setItem("lofoten_starred", JSON.stringify([...state.starred]));
+      document.getElementById("star-count").textContent = state.starred.size;
+    }
+
+    function getFiltered() {
+      return items.filter(it => {
+        if (state.type !== "all" && it.type !== state.type) return false;
+        if (state.base !== "all" && it.base !== state.base) return false;
+        if (state.onlyBook && !it.book) return false;
+        if (state.onlyStar && !state.starred.has(it.id)) return false;
+        return true;
+      });
+    }
+
+    function renderAll() {
+      const filtered = getFiltered();
+      document.getElementById("visible-count").textContent = `Pokazano: ${filtered.length} / ${items.length}`;
+      document.getElementById("star-count").textContent = state.starred.size;
+
+      if (filtered.length && !filtered.some(x => x.id === state.selectedId)) {
+        state.selectedId = filtered[0].id;
+      }
+
+      renderMap(filtered);
+      renderDetail();
+      renderTierlist(filtered);
+    }
+
+    function renderMap(filtered) {
+      const layer = document.getElementById("pins-layer");
       layer.innerHTML = "";
-      points.forEach(p => {
-        if (currentFilter !== "all" && p.type !== currentFilter) return;
-        const meta = typeMeta[p.type];
-        const isSelected = p.id === activeId;
+      filtered.forEach(it => {
+        const isSel = it.id === state.selectedId;
+        const color = it.type === "hike" ? "var(--c-hike)" : "var(--c-act)";
         const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
         g.setAttribute("class", "pin");
-        g.addEventListener("click", () => selectPoint(p.id));
+        g.addEventListener("click", () => selectItem(it.id, false));
 
-        if (isSelected) {
+        if (isSel) {
           const halo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-          halo.setAttribute("cx", p.x);
-          halo.setAttribute("cy", p.y);
+          halo.setAttribute("cx", it.x);
+          halo.setAttribute("cy", it.y);
           halo.setAttribute("r", 13);
-          halo.setAttribute("fill", meta.color);
-          halo.setAttribute("opacity", "0.28");
+          halo.setAttribute("fill", color);
+          halo.setAttribute("opacity", "0.3");
           g.appendChild(halo);
         }
 
         const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        c.setAttribute("cx", p.x);
-        c.setAttribute("cy", p.y);
-        c.setAttribute("r", p.type === "base" ? 7.5 : 6);
-        c.setAttribute("fill", meta.color);
-        c.setAttribute("stroke", "var(--card)");
-        c.setAttribute("stroke-width", isSelected ? "2.5" : "1.8");
+        c.setAttribute("cx", it.x);
+        c.setAttribute("cy", it.y);
+        c.setAttribute("r", isSel ? 7.5 : 5.5);
+        c.setAttribute("fill", color);
+        c.setAttribute("stroke", it.book ? "var(--c-book-bd)" : "var(--card)");
+        c.setAttribute("stroke-width", isSel ? "2.5" : (it.book ? "2" : "1.5"));
         g.appendChild(c);
 
-        if (p.type === "base" || isSelected) {
+        if (isSel) {
           const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
-          t.setAttribute("x", p.x + 10);
-          t.setAttribute("y", p.y + 4);
+          const dx = it.x > 520 ? -10 : 10;
+          t.setAttribute("x", it.x + dx);
+          t.setAttribute("y", it.y + 4);
+          if (it.x > 520) t.setAttribute("text-anchor", "end");
           t.setAttribute("fill", "var(--fg)");
           t.setAttribute("font-size", "12");
-          t.setAttribute("font-weight", isSelected ? "700" : "600");
-          t.textContent = p.label.split(" (")[0];
+          t.setAttribute("font-weight", "700");
+          t.textContent = it.title.split(" (")[0];
           g.appendChild(t);
         }
-
         layer.appendChild(g);
       });
     }
 
-    function selectPoint(id) {
-      activeId = id;
-      const p = points.find(x => x.id === id) || points[0];
-      const meta = typeMeta[p.type];
-      const badge = document.getElementById("d-badge");
-      badge.textContent = meta.badge;
-      badge.style.backgroundColor = meta.color;
-      document.getElementById("d-title").textContent = p.label;
-      document.getElementById("d-day").textContent = p.day;
-      document.getElementById("d-desc").textContent = p.desc;
-      document.getElementById("d-link").href = p.url;
-      renderPins();
+    function renderDetail() {
+      const it = items.find(x => x.id === state.selectedId) || items[0];
+      const head = document.getElementById("d-head");
+      head.innerHTML = `
+        <span class="badge tier-${it.tier}">${it.tier}-Tier</span>
+        <span class="badge ${it.type === "hike" ? "b-hike" : "b-act"}">${it.type === "hike" ? "Szlak" : "Aktywność"}</span>
+        <span class="badge b-loc">${it.base === "b1" ? "Baza 1 (Północ)" : "Baza 2 (Południe)"}</span>
+        ${it.book ? `<span class="badge b-book">📅 ${it.bookNote}</span>` : `<span class="badge b-free">⚡ ${it.bookNote}</span>`}
+        <span class="detail-title">${it.title}</span>
+        <span class="card-time">(${it.time})</span>
+      `;
+      document.getElementById("d-desc").textContent = it.desc;
+      document.getElementById("d-link").href = it.url;
     }
 
-    document.querySelectorAll(".filter-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        currentFilter = btn.dataset.filter;
-        document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === currentFilter));
-        const firstMatch = points.find(p => currentFilter === "all" || p.type === currentFilter);
-        if (firstMatch && currentFilter !== "all" && points.find(x => x.id === activeId)?.type !== currentFilter) {
-          selectPoint(firstMatch.id);
-        } else {
-          renderPins();
-        }
+    function renderTierlist(filtered) {
+      const root = document.getElementById("tierlist-root");
+      root.innerHTML = "";
+      ["S", "A", "B"].forEach(tier => {
+        const list = filtered.filter(x => x.tier === tier);
+        if (!list.length) return;
+        const sec = document.createElement("section");
+        sec.className = "tier-section";
+        sec.innerHTML = `
+          <div class="tier-header">
+            <span class="tier-pill tier-${tier}">${tier}</span>
+            <h2 class="tier-title">${tierMeta[tier].name}<span class="tier-sub">— ${tierMeta[tier].sub}</span></h2>
+          </div>
+          <div class="cards-grid"></div>
+        `;
+        const grid = sec.querySelector(".cards-grid");
+        list.forEach(it => {
+          const isStar = state.starred.has(it.id);
+          const card = document.createElement("article");
+          card.className = "item-card" + (it.id === state.selectedId ? " selected" : "");
+          card.id = "card-" + it.id;
+          card.innerHTML = `
+            <div>
+              <div class="card-top">
+                <h3 class="card-title">${it.title}</h3>
+                <span class="card-time">${it.time}</span>
+              </div>
+              <div class="card-badges" style="margin:6px 0 8px">
+                <span class="badge ${it.type === "hike" ? "b-hike" : "b-act"}">${it.type === "hike" ? "🏔️ Szlak" : "🌊 Aktywność"}</span>
+                <span class="badge b-loc">${it.base === "b1" ? "Baza 1" : "Baza 2"}</span>
+                ${it.book ? `<span class="badge b-book">📅 ${it.bookNote}</span>` : `<span class="badge b-free">⚡ ${it.bookNote}</span>`}
+              </div>
+              <p class="card-desc">${it.desc}</p>
+            </div>
+            <div class="card-footer">
+              <div class="card-actions">
+                <a href="${it.url}" target="_blank" rel="noopener noreferrer" class="link-btn">Przewodnik ↗</a>
+                <button class="map-btn" data-pin="${it.id}">📍 Na mapie</button>
+              </div>
+              <button class="star-btn ${isStar ? "starred" : ""}" data-star="${it.id}" title="Dodaj do mojej krótkiej listy">${isStar ? "★ Wybrane" : "☆ Wybierz"}</button>
+            </div>
+          `;
+          card.querySelector("[data-pin]").addEventListener("click", () => selectItem(it.id, true));
+          card.querySelector("[data-star]").addEventListener("click", () => {
+            if (state.starred.has(it.id)) state.starred.delete(it.id);
+            else state.starred.add(it.id);
+            saveStarred();
+            renderAll();
+          });
+          grid.appendChild(card);
+        });
+        root.appendChild(sec);
       });
+
+      if (!filtered.length) {
+        root.innerHTML = `<p class="empty-msg">Brak propozycji dla wybranych filtrów. Zresetuj filtry powyżej.</p>`;
+      }
+    }
+
+    function selectItem(id, scrollToMap) {
+      state.selectedId = id;
+      renderAll();
+      if (scrollToMap) {
+        document.getElementById("map-anchor").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    document.querySelectorAll(".type-btn").forEach(b => b.addEventListener("click", () => {
+      state.type = b.dataset.type;
+      document.querySelectorAll(".type-btn").forEach(x => x.classList.toggle("active", x === b));
+      renderAll();
+    }));
+
+    document.querySelectorAll(".base-btn").forEach(b => b.addEventListener("click", () => {
+      state.base = b.dataset.base;
+      document.querySelectorAll(".base-btn").forEach(x => x.classList.toggle("active", x === b));
+      renderAll();
+    }));
+
+    document.getElementById("book-toggle").addEventListener("click", e => {
+      state.onlyBook = !state.onlyBook;
+      e.currentTarget.classList.toggle("active", state.onlyBook);
+      renderAll();
     });
 
-    selectPoint("reine");
+    document.getElementById("star-toggle").addEventListener("click", e => {
+      state.onlyStar = !state.onlyStar;
+      e.currentTarget.classList.toggle("active", state.onlyStar);
+      renderAll();
+    });
+
+    renderAll();
   </script>
 </body>
 </html>
